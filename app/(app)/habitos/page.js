@@ -765,7 +765,7 @@ function BuildCard({ h, i, ctx, bare = false }) {
         )
       )}
 
-      {!editing && <PromiseBar h={h} ctx={ctx} className="mb-4" />}
+      <PromiseBar h={h} ctx={ctx} className="mb-4" />
 
       {/* a faixa já diz o estado do dia — uma linha de resumo aqui seria repetição */}
       <StreakBanner streak={streak} sched={sched} best={best} dueToday={dueToday} done={done} />
@@ -865,7 +865,7 @@ function QuitCard({ h, i, ctx, bare = false }) {
   return (
     <div className={bare ? "p-4" : "p-5 relative"}>
       <CardHeader h={h} i={i} ctx={ctx} />
-      {ctx.edits[h.id] === undefined && <PromiseBar h={h} ctx={ctx} className="mb-4" />}
+      <PromiseBar h={h} ctx={ctx} className="mb-4" />
       <div className="mb-4 rounded-lg border border-outline-variant px-4 py-3">
         <div className="flex items-baseline gap-2 mb-3">
           <span className="text-4xl font-semibold tracking-tight leading-none tabular-nums text-on-surface">{clean}</span>
