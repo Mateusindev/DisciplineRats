@@ -40,6 +40,9 @@ import {
   habitHasMinimum,
   markHabitMinimum,
   HABIT_MIN_LEN,
+  PROMISE_DAYS,
+  habitPromiseAllowed,
+  promiseStatus,
 } from "@/lib/state";
 
 // Limite do porquê. Curto de propósito: motivo que não cabe numa linha não é lido
@@ -664,6 +667,74 @@ function DoneSwitch({ done, dueToday, blocked = false, pending = 0, onToggle }) 
   );
 }
 
+// Promessa: um prazo em cima do hábito, lido como contrato. Sem promessa, um
+// convite discreto; com promessa, a contagem; no fim, o veredito com renovar/encerrar.
+function PromiseBar({ h, ctx, className = "" }) {
+  if (!habitPromiseAllowed(h)) return null;
+  const st = promiseStatus(h, ctx.today);
+  const quit = h.kind === "quit";
+  if (!st)
+    return (
+      <Popover>
+        <PopoverTrigger asChild>
+          <button className={`flex items-center gap-1.5 text-xs font-medium text-outline hover:text-on-surface transition ${className}`}>
+            <MI name="handshake" className="text-[16px]" />
+            Fazer uma promessa
+          </button>
+        </PopoverTrigger>
+        <PopoverContent align="start" className="w-72">
+          <p className="text-sm text-on-surface mb-1">
+            Eu prometo {quit ? "não " : ""}
+            <span className="font-medium">{h.name}</span> por:
+          </p>
+          <p className="text-xs text-outline mb-3">
+            {quit ? "Uma recaída no prazo quebra a promessa." : "Um dia agendado sem marcar quebra a promessa."} Começa hoje.
+          </p>
+          <div className="grid grid-cols-3 gap-2">
+            {PROMISE_DAYS.map((d) => (
+              <Button key={d} variant="outline" size="sm" onClick={() => ctx.makePromise(h.id, d)}>
+                {d} dias
+              </Button>
+            ))}
+          </div>
+        </PopoverContent>
+      </Popover>
+    );
+  const verdict = st.brokenOn ? `Quebrada em ${ddmm(st.brokenOn)}` : st.kept ? "Cumprida" : null;
+  return (
+    <div className={`rounded-lg border border-outline-variant p-3 ${className}`}>
+      <div className="flex items-center justify-between gap-2 mb-2">
+        <span className="text-xs font-medium text-on-surface-variant flex items-center gap-1">
+          <MI name="handshake" className="text-[16px] text-outline" /> Promessa de {st.days} dias
+        </span>
+        <span className={`text-xs ${st.brokenOn ? "text-error" : "text-outline"}`}>
+          {verdict || `Dia ${st.day} de ${st.days} · até ${ddmm(st.end)}`}
+        </span>
+      </div>
+      <div className="h-1.5 rounded-full bg-surface-variant overflow-hidden mb-3">
+        <div
+          className={`h-full rounded-full transition-all ${st.brokenOn ? "bg-error" : "bg-primary-container"}`}
+          style={{ width: `${(st.day / st.days) * 100}%` }}
+        />
+      </div>
+      {st.over || st.brokenOn ? (
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" className="flex-1" onClick={() => ctx.makePromise(h.id, st.days)}>
+            {st.brokenOn ? "Recomeçar" : "Renovar"}
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => ctx.endPromise(h.id, false)}>
+            Encerrar
+          </Button>
+        </div>
+      ) : (
+        <button onClick={() => ctx.endPromise(h.id, true)} className="text-xs text-outline hover:text-error transition">
+          Desistir da promessa
+        </button>
+      )}
+    </div>
+  );
+}
+
 function BuildCard({ h, i, ctx, bare = false }) {
   const { today, toggleHabit, setWeekdays } = ctx;
   const done = h.doneDates.includes(today);
@@ -693,6 +764,8 @@ function BuildCard({ h, i, ctx, bare = false }) {
           </span>
         )
       )}
+
+      {!editing && <PromiseBar h={h} ctx={ctx} className="mb-4" />}
 
       {/* a faixa já diz o estado do dia — uma linha de resumo aqui seria repetição */}
       <StreakBanner streak={streak} sched={sched} best={best} dueToday={dueToday} done={done} />
@@ -792,6 +865,7 @@ function QuitCard({ h, i, ctx, bare = false }) {
   return (
     <div className={bare ? "p-4" : "p-5 relative"}>
       <CardHeader h={h} i={i} ctx={ctx} />
+      {ctx.edits[h.id] === undefined && <PromiseBar h={h} ctx={ctx} className="mb-4" />}
       <div className="mb-4 rounded-lg border border-outline-variant px-4 py-3">
         <div className="flex items-baseline gap-2 mb-3">
           <span className="text-4xl font-semibold tracking-tight leading-none tabular-nums text-on-surface">{clean}</span>
@@ -1648,6 +1722,15 @@ export default function HabitosPage() {
     }));
   }
 
+  // promessa nova (ou renovada) começa hoje
+  function makePromise(id, days) {
+    setState((prev) => ({ ...prev, habits: prev.habits.map((h) => (h.id === id ? { ...h, promise: { start: today, days } } : h)) }));
+  }
+  async function endPromise(id, ask) {
+    if (ask && !(await confirm({ title: "Desistir da promessa?", body: "O hábito continua; só o prazo sai.", confirmLabel: "Desistir" }))) return;
+    setState((prev) => ({ ...prev, habits: prev.habits.map((h) => (h.id === id ? { ...h, promise: null } : h)) }));
+  }
+
   async function removeHabit(id) {
     const h = state.habits.find((x) => x.id === id);
     const ok = await confirm({ title: "Excluir hábito?", body: `"${h?.name || ""}" e todo o histórico dele serão apagados.`, confirmLabel: "Excluir" });
@@ -1720,6 +1803,8 @@ export default function HabitosPage() {
     moveHabit,
     reorderHabits,
     markMinimum,
+    makePromise,
+    endPromise,
     // abre o card em modal JÁ em modo edição: o convite do mínimo sai do cartão do
     // celular, onde o formulário de edição nem está montado
     openEdit: (h) => {
