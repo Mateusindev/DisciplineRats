@@ -1267,6 +1267,7 @@ function HabitBlocks({ habits, ctx, action = null }) {
           const relapsed = marked && kind === "quit";
           const offToday = kind === "build" && !habitIsScheduled(h, ctx.today);
           const minText = habitMinAllowed(h) ? habitMinimum(h) : "";
+          const prom = promiseStatus(h, ctx.today);
           const tap = () => (kind === "quit" ? (marked ? ctx.undoRelapse(h.id) : ctx.logRelapse(h)) : ctx.toggleHabit(h.id));
           return (
             <div
@@ -1319,6 +1320,12 @@ function HabitBlocks({ habits, ctx, action = null }) {
                 <span className={`line-clamp-2 pr-6 text-sm font-medium leading-snug ${offToday && !filled ? "text-on-surface-variant" : "text-on-surface"}`}>
                   {h.name}
                 </span>
+                {prom && (
+                  <span className={`-mt-1 flex items-center gap-1 text-xs ${prom.brokenOn ? "text-error" : "text-outline"}`}>
+                    <MI name="handshake" className="text-[14px]" />
+                    {prom.brokenOn ? "Promessa quebrada" : prom.kept ? "Promessa cumprida" : `Promessa ${prom.day}/${prom.days}`}
+                  </span>
+                )}
                 <span className="mt-auto flex min-h-5 items-center">
                   {filled ? (
                     <span className="text-xs font-medium text-on-surface">
