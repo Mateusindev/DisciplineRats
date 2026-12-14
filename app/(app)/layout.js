@@ -40,8 +40,7 @@ import { DEFAULT_MODE } from "@/lib/themes";
 // Rotas desativadas: fora do menu, mas acessíveis por URL — bloqueadas aqui.
 // /rotina entra junto com a Agenda: ela é só um redirect pra lá (ver rotina/page.js),
 // e sem isto o usuário veria o loader antes de bater na mesma parede.
-// /mapa saiu da navegação junto (dados intactos — ver TABS).
-const DISABLED_ROUTES = ["/dieta", "/foco", "/calendario", "/rotina", "/home", "/carteira", "/analise", "/mapa"];
+const DISABLED_ROUTES = ["/dieta", "/foco", "/calendario", "/rotina", "/home", "/carteira", "/analise"];
 
 // Rótulo curto pra barra de baixo do celular: 8 destinos em 360px não cabem
 // "Habit Tracker" inteiro sem quebrar a linha.
