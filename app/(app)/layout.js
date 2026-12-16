@@ -196,7 +196,8 @@ function Chrome({ children }) {
         </header>
 
         <main className="flex-1 pb-28 md:pb-12">
-          <div className="mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8">
+          {/* sidebar recolhida = pediu espaço: o teto de largura sai e a página ocupa a tela */}
+          <div className={`mx-auto w-full px-4 py-6 md:py-8 ${open ? "max-w-6xl md:px-8" : "md:px-6"}`}>
             {DISABLED_ROUTES.includes(pathname) ? (
               <DisabledScreen />
             ) : (
