@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useApp } from "../AppContext";
-import { MI, Caps, inputCls } from "@/components/ui";
+import { MI, inputCls } from "@/components/ui";
 import {
   getDateStr,
   toggleBoardCardState,
@@ -32,9 +32,9 @@ import { CSS } from "@dnd-kit/utilities";
 // sem virar chip gritado — a cor fica no ponto e na tinta da palavra, e a etiqueta
 // do usuário segue sendo o único elemento com fundo pintado.
 const PRI = {
-  1: { label: "BAIXA", dot: "bg-outline", text: "text-on-surface-variant" },
-  2: { label: "MÉDIA", dot: "bg-primary-container", text: "text-primary-container" },
-  3: { label: "ALTA", dot: "bg-error", text: "text-error" },
+  1: { label: "Baixa", dot: "bg-outline", text: "text-on-surface-variant" },
+  2: { label: "Média", dot: "bg-primary-container", text: "text-primary-container" },
+  3: { label: "Alta", dot: "bg-error", text: "text-error" },
 };
 const uid = () => crypto.randomUUID();
 const stop = (e) => e.stopPropagation();
@@ -42,15 +42,21 @@ const ddmm = (d) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 
 // ---------------------------------------------------------------- etiquetas
 
+// Tinta legível sobre a cor da etiqueta: amarelo/lima/ciano com texto branco some.
+const inkOn = (hex) => {
+  const n = parseInt(String(hex).slice(1), 16);
+  return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 150 ? "#111113" : "#ffffff";
+};
+
 // Etiqueta com nome vira chip legível; sem nome vira barra de cor, do jeito do Trello.
 // Barra pra tudo obrigaria decorar cores; chip pra tudo estoura a largura do card.
 function LabelMark({ label, small = false }) {
   if (!label.text)
-    return <span className={`rounded-full ${small ? "h-1.5 w-6" : "h-2 w-8"}`} style={{ background: label.color }} title="Etiqueta sem nome" />;
+    return <span className={`rounded ${small ? "h-2 w-8" : "h-2 w-10"}`} style={{ background: label.color }} title="Etiqueta sem nome" />;
   return (
     <span
-      className={`rounded font-semibold text-white/95 leading-none ${small ? "text-[9px] px-1.5 py-0.5" : "text-[10px] px-2 py-[3px]"}`}
-      style={{ background: label.color }}
+      className={`rounded font-medium leading-none truncate max-w-[160px] ${small ? "text-[10px] px-1.5 py-[3px]" : "text-[11px] px-2 py-1"}`}
+      style={{ background: label.color, color: inkOn(label.color) }}
     >
       {label.text}
     </span>
@@ -59,7 +65,7 @@ function LabelMark({ label, small = false }) {
 
 // Gerenciador de etiquetas do quadro. Editar aqui muda em TODO card — é o ponto da
 // mudança, e a tela avisa isso por escrito antes de deixar apagar.
-function LabelPopover({ card, colId, onClose, ctx }) {
+function LabelPopover({ card, colId, onClose, ctx, align = "right" }) {
   const { state, setState } = ctx;
   const cat = boardLabels(state);
   const on = new Set(card.labelIds || []);
@@ -87,7 +93,7 @@ function LabelPopover({ card, colId, onClose, ctx }) {
     const ok = await ctx.confirm({
       title: "Excluir etiqueta do quadro?",
       body: "Ela sai deste e de todos os outros cards que a usam. Os cards continuam lá.",
-      confirmLabel: "EXCLUIR",
+      confirmLabel: "Excluir",
     });
     if (!ok) return;
     setState((prev) => removeBoardLabel(prev, id));
@@ -111,9 +117,9 @@ function LabelPopover({ card, colId, onClose, ctx }) {
   return (
     <>
       <div className="fixed inset-0 z-[160]" onClick={onClose} />
-      <div className="absolute right-0 top-full mt-2 z-[170] w-72 rounded-xl border border-outline-variant bg-surface-container-highest p-3 shadow-2xl shadow-black/25 animate-[fadeIn_.1s_ease-out]">
+      <div className={`absolute ${align === "left" ? "left-0" : "right-0"} top-full mt-2 z-[170] w-72 rounded-xl border border-outline-variant bg-surface-container-highest p-3 shadow-2xl shadow-black/25 animate-[fadeIn_.1s_ease-out]`}>
         <div className="flex items-center justify-between mb-2">
-          <Caps className="text-outline text-[10px]">ETIQUETAS DO QUADRO</Caps>
+          <span className="text-[13px] font-semibold text-on-surface">Etiquetas</span>
           <button onClick={onClose} aria-label="Fechar" className="text-outline hover:text-on-surface transition">
             <MI name="close" className="text-base" />
           </button>
@@ -144,15 +150,15 @@ function LabelPopover({ card, colId, onClose, ctx }) {
               className={`${inputCls} w-full text-[13px] py-1.5`}
             />
             <div className="flex items-center gap-2 mt-2.5">
-              <button onClick={save} className="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary-container font-label-caps text-[10px] active:scale-95 transition">
-                {editing === "new" ? "CRIAR" : "SALVAR"}
+              <button onClick={save} className="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary-container text-[12px] font-medium active:scale-95 transition">
+                {editing === "new" ? "Criar" : "Salvar"}
               </button>
-              <button onClick={() => setEditing(null)} className="font-label-caps text-[10px] text-on-surface-variant hover:text-on-surface transition">
-                CANCELAR
+              <button onClick={() => setEditing(null)} className="text-[12px] text-on-surface-variant hover:text-on-surface transition">
+                Cancelar
               </button>
               {editing !== "new" && (
-                <button onClick={() => drop(editing)} className="ml-auto font-label-caps text-[10px] text-error hover:underline transition">
-                  EXCLUIR
+                <button onClick={() => drop(editing)} className="ml-auto text-[12px] text-error hover:underline transition">
+                  Excluir
                 </button>
               )}
             </div>
@@ -168,11 +174,15 @@ function LabelPopover({ card, colId, onClose, ctx }) {
                       onClick={() => setState((prev) => toggleCardLabel(prev, colId, card.id, l.id))}
                       role="checkbox"
                       aria-checked={active}
-                      className="flex-1 min-w-0 flex items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-surface-variant/50 transition text-left"
+                      className="flex-1 min-w-0 flex items-center gap-2 rounded-lg px-1 py-1 hover:bg-surface-variant/50 transition text-left"
                     >
-                      <span className="h-5 w-5 rounded shrink-0" style={{ background: l.color }} />
-                      <span className="flex-1 min-w-0 truncate text-[13px] text-on-surface">{l.text || "Sem nome"}</span>
                       <MI name={active ? "check_box" : "check_box_outline_blank"} className={`text-lg shrink-0 ${active ? "text-primary-container" : "text-outline"}`} />
+                      <span
+                        className="flex-1 min-w-0 truncate rounded px-2.5 py-1.5 text-[13px] font-medium hover:brightness-95 transition"
+                        style={{ background: l.color, color: inkOn(l.color) }}
+                      >
+                        {l.text || "\u00a0"}
+                      </span>
                     </button>
                     <button onClick={() => openEdit(l)} aria-label={`Editar etiqueta ${l.text || l.color}`} className="p-1 text-outline hover:text-on-surface transition shrink-0">
                       <MI name="edit" className="text-base" />
@@ -185,9 +195,9 @@ function LabelPopover({ card, colId, onClose, ctx }) {
             <button
               onClick={openNew}
               disabled={cat.length >= BOARD_LABELS_MAX}
-              className="mt-2 w-full py-2 rounded-lg border border-dashed border-outline-variant/60 font-label-caps text-[10px] text-on-surface-variant hover:border-primary/50 hover:text-primary disabled:opacity-40 transition"
+              className="mt-2 w-full py-2 rounded-lg bg-surface-variant/60 text-[12px] font-medium text-on-surface-variant hover:bg-surface-variant hover:text-on-surface disabled:opacity-40 transition"
             >
-              {cat.length >= BOARD_LABELS_MAX ? `LIMITE DE ${BOARD_LABELS_MAX} ETIQUETAS` : "CRIAR ETIQUETA"}
+              {cat.length >= BOARD_LABELS_MAX ? `Limite de ${BOARD_LABELS_MAX} etiquetas` : "Criar etiqueta"}
             </button>
           </>
         )}
@@ -204,13 +214,18 @@ function PriTag({ priority, small = false }) {
   return (
     <span
       title={`Prioridade ${p.label.toLowerCase()}`}
-      className={`flex items-center gap-1 shrink-0 font-label-caps ${small ? "text-[9px]" : "text-[10px]"} ${p.text}`}
+      className={`flex items-center gap-1 shrink-0 font-medium ${small ? "text-[10px]" : "text-[11px]"} ${p.text}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${p.dot}`} />
       {p.label}
     </span>
   );
 }
+
+// Selo da frente do cartão, no formato dos do Trello: ícone + número, e preenchido
+// quando o estado é "pronto" (checklist fechada, prazo cumprido) ou "atrasado".
+const BADGE = "flex items-center gap-1 shrink-0 rounded px-1.5 py-0.5 tabular-nums font-medium";
+const badgeSize = (small) => (small ? "text-[10px]" : "text-[11px]");
 
 // Avanço da checklist visto de fora do cartão: checklist que só existe com o cartão
 // aberto não ajuda a escolher o que fazer agora.
@@ -220,11 +235,9 @@ function ChecksBadge({ card, small = false }) {
   return (
     <span
       title={`Checklist: ${p.done} de ${p.total}`}
-      className={`flex items-center gap-1 shrink-0 font-label-caps tabular-nums ${small ? "text-[9px]" : "text-[10px]"} ${
-        p.complete ? "text-primary-container" : "text-outline"
-      }`}
+      className={`${BADGE} ${badgeSize(small)} ${p.complete ? "bg-primary-container text-on-primary-container" : "text-on-surface-variant"}`}
     >
-      <MI name="checklist" className={small ? "text-[12px]" : "text-[13px]"} />
+      <MI name="check_box" className={small ? "text-[12px]" : "text-[14px]"} />
       {p.done}/{p.total}
     </span>
   );
@@ -235,16 +248,27 @@ function DueBadge({ due, done, small = false }) {
   const late = !done && due < today;
   const now = !done && due === today;
   const tone = done
-    ? "text-on-surface-variant"
+    ? "bg-primary-container text-on-primary-container"
     : late
-      ? "bg-error-container/40 text-error"
+      ? "bg-error text-on-error"
       : now
-        ? "bg-primary-container/25 text-primary-container"
+        ? "bg-error-container text-on-error-container"
         : "text-on-surface-variant";
   return (
-    <span className={`flex items-center gap-1 rounded font-label-caps tabular-nums ${small ? "text-[9px] px-1 py-0.5" : "text-[10px] px-1.5 py-0.5"} ${tone}`} title={late ? "Atrasado" : now ? "Vence hoje" : "Prazo"}>
-      <MI name={late ? "event_busy" : "event"} className={small ? "text-[12px]" : "text-[13px]"} /> {ddmm(due)}
+    <span className={`${BADGE} ${badgeSize(small)} ${tone}`} title={done ? "Concluído" : late ? "Atrasado" : now ? "Vence hoje" : "Prazo"}>
+      <MI name={done ? "event_available" : late ? "event_busy" : "schedule"} className={small ? "text-[12px]" : "text-[14px]"} /> {ddmm(due)}
     </span>
+  );
+}
+
+// Barra fina de avanço: o 3/7 diz o número, a barra diz o quanto falta num relance.
+function CheckBar({ card, className = "" }) {
+  const p = cardCheckProgress(card);
+  if (!p) return null;
+  return (
+    <div className={`h-1 rounded-full bg-surface-variant overflow-hidden ${className}`}>
+      <div className="h-full rounded-full bg-primary-container transition-all" style={{ width: `${Math.round((p.done / p.total) * 100)}%` }} />
+    </div>
   );
 }
 
@@ -253,23 +277,36 @@ function CardTile({ card, labels, onToggleDone, dragging }) {
     <div
       // container-high, não container-lowest: o lowest é #070a11, quase preto, e
       // sobre a coluna (container) o cartão virava buraco em vez de peça em cima
-      className={`rounded-lg border bg-surface-container-high px-3 pt-2.5 pb-2 shadow-sm transition ${
+      className={`group/card overflow-hidden rounded-lg border bg-surface-container-high shadow-sm transition ${
         card.done ? "border-primary-container/40" : "border-outline-variant/40"
       } ${dragging ? "opacity-40" : "hover:border-outline hover:shadow-md"}`}
     >
-      {labels.length > 0 && <div className="flex flex-wrap items-center gap-1 mb-2">{labels.map((l) => <LabelMark key={l.id} label={l} />)}</div>}
-      <div className="flex items-start gap-2">
-        <button onPointerDown={stop} onClick={(e) => { e.stopPropagation(); onToggleDone(); }} aria-label={card.done ? "Reabrir cartão" : "Concluir cartão"} className="shrink-0 mt-px">
-          <MI name={card.done ? "check_circle" : "radio_button_unchecked"} fill={card.done} className={`text-[18px] ${card.done ? "text-primary-container" : "text-outline hover:text-on-surface-variant"}`} />
-        </button>
-        <p className={`flex-1 text-[13.5px] leading-snug ${card.done ? "line-through text-on-surface-variant" : "text-on-surface"}`}>{card.text}</p>
-      </div>
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1.5 pl-6 min-h-[18px]">
-        <PriTag priority={card.priority} />
-        {card.due && <DueBadge due={card.due} done={card.done} />}
-        <ChecksBadge card={card} />
-        {card.desc && <MI name="notes" className="text-outline text-[14px]" title="Tem descrição" />}
-        {card.archived && <MI name="inventory_2" className="text-outline text-[14px]" title="Arquivado" />}
+      {card.cover && <div className="h-8" style={{ background: card.cover }} />}
+      <div className="px-3 pt-2.5 pb-2">
+        {labels.length > 0 && <div className="flex flex-wrap items-center gap-1 mb-2">{labels.map((l) => <LabelMark key={l.id} label={l} />)}</div>}
+        <div className="flex items-start gap-2">
+          {/* Círculo só aparece no hover (ou concluído), igual Trello: sempre visível
+              ele competia com o título em todo cartão do quadro */}
+          <button
+            onPointerDown={stop}
+            onClick={(e) => { e.stopPropagation(); onToggleDone(); }}
+            aria-label={card.done ? "Reabrir cartão" : "Concluir cartão"}
+            className={`shrink-0 mt-px transition ${card.done ? "" : "md:opacity-0 md:group-hover/card:opacity-100 focus:opacity-100"}`}
+          >
+            <MI name={card.done ? "check_circle" : "radio_button_unchecked"} fill={card.done} className={`text-[18px] ${card.done ? "text-primary-container" : "text-outline hover:text-on-surface-variant"}`} />
+          </button>
+          <p className={`flex-1 min-w-0 break-words text-[13.5px] leading-snug ${card.done ? "line-through text-on-surface-variant" : "text-on-surface"}`}>{card.text}</p>
+        </div>
+        {(card.due || card.desc || card.archived || cardChecks(card).length > 0 || card.priority !== 2) && (
+          <div className="flex flex-wrap items-center gap-1.5 mt-2">
+            {card.due && <DueBadge due={card.due} done={card.done} />}
+            {card.desc && <MI name="subject" className="text-on-surface-variant text-[16px]" title="Tem descrição" />}
+            <ChecksBadge card={card} />
+            {card.priority !== 2 && <PriTag priority={card.priority} />}
+            {card.archived && <MI name="inventory_2" className="text-outline text-[15px]" title="Arquivado" />}
+          </div>
+        )}
+        <CheckBar card={card} className="mt-2" />
       </div>
     </div>
   );
@@ -283,6 +320,7 @@ function CardRow({ card, labels, onToggleDone, dragging }) {
       className={`flex items-center gap-2.5 rounded-lg border bg-surface-container-high px-3 py-2 transition ${
         card.done ? "border-primary-container/40" : "border-outline-variant/40"
       } ${dragging ? "opacity-40" : "hover:border-outline"}`}
+      style={card.cover ? { boxShadow: `inset 3px 0 0 ${card.cover}` } : undefined}
     >
       <button onPointerDown={stop} onClick={(e) => { e.stopPropagation(); onToggleDone(); }} aria-label={card.done ? "Reabrir cartão" : "Concluir cartão"} className="shrink-0">
         <MI name={card.done ? "check_circle" : "radio_button_unchecked"} fill={card.done} className={`text-lg ${card.done ? "text-primary-container" : "text-outline"}`} />
@@ -290,8 +328,9 @@ function CardRow({ card, labels, onToggleDone, dragging }) {
       <PriTag priority={card.priority} small />
       <p className={`flex-1 min-w-0 truncate text-[13px] ${card.done ? "line-through text-on-surface-variant" : "text-on-surface"}`}>{card.text}</p>
       {labels.length > 0 && <span className="hidden sm:flex items-center gap-1 shrink-0">{labels.map((l) => <LabelMark key={l.id} label={l} small />)}</span>}
+      {cardChecks(card).length > 0 && <CheckBar card={card} className="hidden sm:block w-16 shrink-0" />}
       <ChecksBadge card={card} small />
-      {card.desc && <MI name="notes" className="text-outline text-[14px] shrink-0" title="Tem descrição" />}
+      {card.desc && <MI name="subject" className="text-outline text-[14px] shrink-0" title="Tem descrição" />}
       {card.due && <DueBadge due={card.due} done={card.done} small />}
     </div>
   );
@@ -332,9 +371,9 @@ function Composer({ colId, onAdd }) {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="mt-1 w-full flex items-center gap-1.5 rounded-lg px-2 py-2 text-left font-label-caps text-[10px] text-on-surface-variant hover:bg-surface-variant/50 hover:text-on-surface transition"
+        className="mt-1 w-full flex items-center gap-1.5 rounded-lg px-2 py-2 text-left text-[13px] font-medium text-on-surface-variant hover:bg-surface-variant/50 hover:text-on-surface transition"
       >
-        <MI name="add" className="text-base" /> ADICIONAR CARTÃO
+        <MI name="add" className="text-lg" /> Adicionar um cartão
       </button>
     );
   return (
@@ -358,8 +397,8 @@ function Composer({ colId, onAdd }) {
         className={`${inputCls} w-full text-[13px] resize-none`}
       />
       <div className="flex items-center gap-2 mt-1.5">
-        <button onClick={submit} className="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary-container font-label-caps text-[10px] active:scale-95 transition">
-          ADICIONAR
+        <button onClick={submit} className="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary-container text-[12px] font-medium active:scale-95 transition">
+          Adicionar cartão
         </button>
         <button onClick={() => { setText(""); setOpen(false); }} aria-label="Fechar" className="text-outline hover:text-on-surface transition">
           <MI name="close" className="text-lg" />
@@ -440,11 +479,11 @@ function AddList({ onAdd, compact }) {
     return (
       <button
         onClick={() => setOpen(true)}
-        className={`flex items-center gap-1.5 rounded-xl border border-dashed border-outline-variant/50 px-3 py-2.5 font-label-caps text-[10px] text-on-surface-variant hover:border-primary/50 hover:text-primary transition ${
+        className={`flex items-center gap-1.5 rounded-xl border border-dashed border-outline-variant/50 px-3 py-2.5 text-[13px] font-medium text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition ${
           compact ? "w-full justify-center" : "w-[286px] shrink-0 self-start"
         }`}
       >
-        <MI name="add" className="text-base" /> ADICIONAR LISTA
+        <MI name="add" className="text-lg" /> Adicionar outra lista
       </button>
     );
   return (
@@ -460,8 +499,8 @@ function AddList({ onAdd, compact }) {
         className={`${inputCls} w-full text-[13px] py-1.5`}
       />
       <div className="flex items-center gap-2 mt-2">
-        <button onClick={submit} className="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary-container font-label-caps text-[10px] active:scale-95 transition">
-          CRIAR LISTA
+        <button onClick={submit} className="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary-container text-[12px] font-medium active:scale-95 transition">
+          Adicionar lista
         </button>
         <button onClick={() => { setName(""); setOpen(false); }} aria-label="Fechar" className="text-outline hover:text-on-surface transition">
           <MI name="close" className="text-lg" />
@@ -474,19 +513,18 @@ function AddList({ onAdd, compact }) {
 // ---------------------------------------------------------------- card aberto
 
 // ============================================================================
-// DETALHE DO CARTÃO — PILHA
+// DETALHE DO CARTÃO — DUAS COLUNAS, NO MOLDE DO TRELLO
 //
-// Uma coluna só, na ordem em que as coisas são olhadas: estado e título, de onde
-// ele veio, etiquetas, prazo e prioridade lado a lado, descrição, checklist. As
-// ações destrutivas ficam num rodapé separado por linha — longe do texto que se
-// edita, porque excluir não pode ficar a um clique errado do que se estava
-// digitando.
-//
-// Sem barra lateral de propósito: a lateral rouba metade da largura pra três
-// botões, e é a descrição e a checklist que precisam da largura.
+// Principal à esquerda, na ordem em que as coisas são olhadas: etiquetas, prazo e
+// prioridade numa linha só de metadados, descrição, checklist. À direita a barra
+// de "adicionar ao cartão" e "ações" — o que se faz UMA vez por cartão fica fora
+// do caminho do que se edita o tempo todo. Excluir fica por último na barra,
+// longe do texto, porque não pode ficar a um clique errado do que se digitava.
+// No celular a barra desce pra baixo do conteúdo.
 // ============================================================================
 
-const CHIP_BTN = "flex items-center gap-1.5 rounded-full border border-outline-variant px-2.5 py-1 font-label-caps text-[10px] text-on-surface-variant hover:border-outline hover:text-on-surface transition";
+const SIDE_BTN = "w-full flex items-center gap-2 rounded-md bg-surface-variant/60 px-2.5 py-1.5 text-left text-[13px] font-medium text-on-surface hover:bg-surface-variant transition";
+const SECTION_H = "flex items-center gap-2 text-[14px] font-semibold text-on-surface";
 
 function DoneToggle({ card, colId, ctx }) {
   return (
@@ -516,7 +554,7 @@ function TitleField({ card, colId, ctx }) {
       rows={1}
       maxLength={280}
       aria-label="Título do cartão"
-      className="w-full resize-none bg-transparent font-headline-md text-headline-md text-on-surface outline-none rounded px-1 -mx-1 hover:bg-surface-variant/30 focus:bg-surface-variant/40 transition"
+      className="w-full resize-none bg-transparent text-[20px] font-semibold leading-snug text-on-surface outline-none rounded px-1 -mx-1 hover:bg-surface-variant/30 focus:bg-surface-variant/40 transition [field-sizing:content]"
     />
   );
 }
@@ -526,9 +564,9 @@ function DescField({ card, colId, ctx }) {
     <textarea
       value={card.desc || ""}
       onChange={(e) => ctx.updateCard(colId, card.id, { desc: e.target.value })}
-      rows={7}
+      rows={5}
       maxLength={2000}
-      placeholder="O que precisa ser feito, links, passos..."
+      placeholder="Adicione uma descrição mais detalhada: links, passos, contexto..."
       aria-label="Descrição do cartão"
       className={`${inputCls} w-full resize-y text-[13px]`}
     />
@@ -539,12 +577,16 @@ function DescField({ card, colId, ctx }) {
 // Sem modo de edição separado: caixa, texto editável no lugar, remover. Checklist
 // se mexe ENQUANTO se trabalha, e um botão "editar lista" entre a intenção e o
 // clique é atrito puro. O X aparece no hover no desktop e fica visível (fraco) no
-// toque, onde hover não existe.
+// toque, onde hover não existe. "Ocultar marcados" é local: é jeito de olhar,
+// não dado do cartão.
 function ChecklistField({ card, colId, ctx }) {
   const items = cardChecks(card);
   const prog = cardCheckProgress(card);
   const [draft, setDraft] = useState("");
+  const [hideDone, setHideDone] = useState(false);
   const full = items.length >= BOARD_CHECKS_MAX;
+  const pct = prog ? Math.round((prog.done / prog.total) * 100) : 0;
+  const shown = hideDone ? items.filter((i) => !i.done) : items;
   const add = () => {
     const t = draft.trim();
     if (!t) return;
@@ -552,35 +594,34 @@ function ChecklistField({ card, colId, ctx }) {
     setDraft("");
   };
   return (
-    <div>
-      <div className="flex items-center justify-between mb-1.5">
-        <Caps className="text-outline text-[10px] flex items-center gap-1">
-          <MI name="checklist" className="text-sm" /> CHECKLIST
-        </Caps>
-        {prog && (
-          <Caps className={`text-[10px] tabular-nums ${prog.complete ? "text-primary-container" : "text-outline"}`}>
-            {prog.done}/{prog.total}
-          </Caps>
+    <section>
+      <div className="flex items-center justify-between gap-2 mb-2">
+        <h3 className={SECTION_H}>
+          <MI name="check_box" className="text-lg text-on-surface-variant" /> Checklist
+        </h3>
+        {prog && prog.done > 0 && (
+          <button onClick={() => setHideDone((v) => !v)} className="rounded-md bg-surface-variant/60 px-2.5 py-1 text-[12px] font-medium text-on-surface hover:bg-surface-variant transition">
+            {hideDone ? `Mostrar marcados (${prog.done})` : "Ocultar marcados"}
+          </button>
         )}
       </div>
-      {prog && (
-        <div className="w-full h-1 bg-surface-variant rounded-full overflow-hidden mb-2">
-          <div
-            className="h-full bg-primary-container rounded-full transition-all"
-            style={{ width: `${Math.round((prog.done / prog.total) * 100)}%` }}
-          />
+      <div className="flex items-center gap-2.5 mb-2">
+        <span className={`w-9 shrink-0 text-right text-[11px] tabular-nums ${prog?.complete ? "text-primary-container font-semibold" : "text-on-surface-variant"}`}>{pct}%</span>
+        <div className="flex-1 h-2 bg-surface-variant rounded-full overflow-hidden">
+          <div className="h-full bg-primary-container rounded-full transition-all" style={{ width: `${pct}%` }} />
         </div>
-      )}
-      {items.length > 0 && (
+      </div>
+      {hideDone && prog?.complete && <p className="pl-11 mb-1.5 text-[12px] text-on-surface-variant">Tudo marcado.</p>}
+      {shown.length > 0 && (
         <ul className="space-y-0.5 mb-1.5">
-          {items.map((it) => (
-            <li key={it.id} className="flex items-center gap-1.5 group">
+          {shown.map((it) => (
+            <li key={it.id} className="flex items-center gap-2 group rounded-md pl-2.5 pr-1 py-0.5 hover:bg-surface-variant/30">
               <button
                 onClick={() => ctx.toggleCheck(colId, card.id, it.id)}
                 role="checkbox"
                 aria-checked={it.done}
                 aria-label={it.text}
-                className="shrink-0"
+                className="shrink-0 w-6"
               >
                 <MI
                   name={it.done ? "check_box" : "check_box_outline_blank"}
@@ -593,7 +634,7 @@ function ChecklistField({ card, colId, ctx }) {
                 onChange={(e) => ctx.renameCheck(colId, card.id, it.id, e.target.value)}
                 maxLength={BOARD_CHECK_LEN}
                 aria-label="Item da checklist"
-                className={`flex-1 min-w-0 bg-transparent outline-none rounded px-1 -mx-1 text-[13px] transition hover:bg-surface-variant/30 focus:bg-surface-variant/40 ${
+                className={`flex-1 min-w-0 bg-transparent outline-none rounded px-1 -mx-1 py-1 text-[13px] transition focus:bg-surface-variant/40 ${
                   it.done ? "line-through text-on-surface-variant" : "text-on-surface"
                 }`}
               />
@@ -608,46 +649,49 @@ function ChecklistField({ card, colId, ctx }) {
           ))}
         </ul>
       )}
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1.5 pl-11">
         <input
+          id={`check-new-${card.id}`}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && add()}
           disabled={full}
           maxLength={BOARD_CHECK_LEN}
-          placeholder={full ? `Limite de ${BOARD_CHECKS_MAX} itens` : "Adicionar item..."}
+          placeholder={full ? `Limite de ${BOARD_CHECKS_MAX} itens` : "Adicionar um item..."}
           aria-label="Novo item da checklist"
-          className={`${inputCls} flex-1 min-w-0 text-[12px] py-1.5 disabled:opacity-50`}
+          className={`${inputCls} flex-1 min-w-0 text-[13px] py-1.5 disabled:opacity-50`}
         />
         <button
           onClick={add}
-          disabled={full}
-          aria-label="Adicionar item"
-          className="h-8 w-8 grid place-items-center rounded-md text-primary hover:bg-primary/10 active:scale-95 disabled:opacity-30 transition shrink-0"
+          disabled={full || !draft.trim()}
+          className="shrink-0 px-3 py-1.5 rounded-md bg-primary-container text-on-primary-container text-[12px] font-medium active:scale-95 disabled:opacity-40 transition"
         >
-          <MI name="add" className="text-lg" />
+          Adicionar
         </button>
       </div>
-    </div>
+    </section>
   );
 }
 
 function DueField({ card, colId, ctx }) {
   return (
-    <input
-      type="date"
-      value={card.due || ""}
-      onChange={(e) => ctx.updateCard(colId, card.id, { due: e.target.value })}
-      aria-label="Prazo"
-      className={`${inputCls} w-full text-[12px] py-2`}
-    />
+    <div className="flex items-center gap-1.5">
+      <input
+        type="date"
+        value={card.due || ""}
+        onChange={(e) => ctx.updateCard(colId, card.id, { due: e.target.value })}
+        aria-label="Prazo"
+        className={`${inputCls} text-[12px] py-1.5`}
+      />
+      {card.due && <DueBadge due={card.due} done={card.done} />}
+    </div>
   );
 }
 
 // três pastilhas lado a lado; o ponto colorido e a tinta da palavra carregam a escala
 function PriorityPicker({ card, colId, ctx }) {
   return (
-    <div className="flex gap-1">
+    <div className="flex gap-0.5 rounded-md bg-surface-variant/50 p-0.5">
       {[1, 2, 3].map((pv) => {
         const active = (card.priority || 2) === pv;
         return (
@@ -655,8 +699,8 @@ function PriorityPicker({ card, colId, ctx }) {
             key={pv}
             onClick={() => ctx.updateCard(colId, card.id, { priority: pv })}
             aria-pressed={active}
-            className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg py-2 font-label-caps text-[9px] transition ${
-              active ? `bg-surface-variant ${PRI[pv].text}` : "text-outline hover:bg-surface-variant/50"
+            className={`flex items-center justify-center gap-1.5 rounded px-2.5 py-1 text-[12px] font-medium transition ${
+              active ? `bg-surface-container-high shadow-sm ${PRI[pv].text}` : "text-on-surface-variant hover:text-on-surface"
             }`}
           >
             <span className={`h-1.5 w-1.5 rounded-full ${PRI[pv].dot}`} />
@@ -668,35 +712,49 @@ function PriorityPicker({ card, colId, ctx }) {
   );
 }
 
-function LabelsRow({ card, ctx }) {
-  const labels = ctx.labelsOf(card);
-  if (!labels.length) return null;
-  return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      {labels.map((l) => (
-        <LabelMark key={l.id} label={l} />
-      ))}
-    </div>
-  );
-}
-
 // botão + popover de etiquetas. O wrapper `relative` é o que ancora o popover.
-function LabelButton({ card, colId, ctx }) {
+function LabelButton({ card, colId, ctx, align, className, children }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="relative">
-      <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className={CHIP_BTN}>
-        <MI name="label" className="text-base" /> ETIQUETAS
+      <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className={className}>
+        {children}
       </button>
-      {open && <LabelPopover card={card} colId={colId} onClose={() => setOpen(false)} ctx={ctx} />}
+      {open && <LabelPopover card={card} colId={colId} onClose={() => setOpen(false)} ctx={ctx} align={align} />}
     </div>
   );
 }
 
-const FieldLabel = ({ children }) => <Caps className="text-outline text-[10px] mb-1.5 block">{children}</Caps>;
+// Capa: faixa de cor no topo do cartão, pra achar um cartão no quadro de longe.
+// Inline na barra (não popover): são 10 bolinhas, cabem ali.
+function CoverPicker({ card, colId, ctx }) {
+  return (
+    <div className="grid grid-cols-5 gap-1.5 rounded-md border border-outline-variant/60 p-2">
+      {BOARD_LABEL_COLORS.map((c) => (
+        <button
+          key={c}
+          onClick={() => ctx.updateCard(colId, card.id, { cover: c })}
+          aria-label={`Capa ${c}`}
+          aria-pressed={card.cover === c}
+          className={`h-6 rounded transition ${card.cover === c ? "ring-2 ring-offset-1 ring-offset-surface-container ring-on-surface" : "hover:scale-105"}`}
+          style={{ background: c }}
+        />
+      ))}
+      {card.cover && (
+        <button onClick={() => ctx.updateCard(colId, card.id, { cover: "" })} className="col-span-5 mt-0.5 text-[12px] text-on-surface-variant hover:text-on-surface transition">
+          Remover capa
+        </button>
+      )}
+    </div>
+  );
+}
+
+const MetaLabel = ({ children }) => <p className="mb-1.5 text-[12px] font-medium text-on-surface-variant">{children}</p>;
 
 function CardModal({ card, colId, colName, ctx }) {
   const { closeCard } = ctx;
+  const labels = ctx.labelsOf(card);
+  const [coverOpen, setCoverOpen] = useState(false);
 
   // Escape fecha, menos quando um popover está aberto por cima — daí ele fecha
   // primeiro. Cada popover cuida do seu, então aqui basta o cartão.
@@ -715,60 +773,103 @@ function CardModal({ card, colId, colName, ctx }) {
       role="dialog"
       aria-label="Detalhes do cartão"
     >
-      {/* container (não container-lowest): o lowest é #070a11, preto de fato, e é
-          nele que se passa o tempo mexendo no cartão. Os campos usam
-          container-high, então eles sobem em cima deste fundo em vez de sumir. */}
-      <div className="w-full max-w-lg rounded-2xl border border-outline-variant bg-surface-container shadow-2xl shadow-black/25" onClick={stop}>
-        {/* cabeça: estado + título + de onde ele veio */}
-        <div className="flex items-start gap-3 border-b border-outline-variant/50 p-4 sm:p-5">
+      {/* container (não container-lowest): o lowest é preto de fato, e é nele que
+          se passa o tempo mexendo no cartão */}
+      <div className="w-full max-w-3xl rounded-2xl border border-outline-variant bg-surface-container shadow-2xl shadow-black/25" onClick={stop}>
+        {card.cover && <div className="h-24 rounded-t-2xl" style={{ background: card.cover }} />}
+
+        {/* cabeça: estado + título + de onde ele veio (e pra onde mover) */}
+        <div className="flex items-start gap-3 p-4 sm:px-6 sm:pt-5 sm:pb-3">
           <DoneToggle card={card} colId={colId} ctx={ctx} />
           <div className="flex-1 min-w-0">
             <TitleField card={card} colId={colId} ctx={ctx} />
-            <p className="mt-1 px-1 text-[11px] text-outline">
-              na lista <span className="text-on-surface-variant">{colName}</span>
-              {card.archived && " · arquivado"}
+            <p className="mt-1 px-1 flex items-center gap-1 text-[12px] text-on-surface-variant">
+              na lista
+              <select
+                value={colId}
+                onChange={(e) => ctx.moveCard(colId, card.id, e.target.value)}
+                aria-label="Mover para a lista"
+                className="rounded bg-surface-variant/60 px-1.5 py-0.5 text-[12px] font-medium text-on-surface outline-none hover:bg-surface-variant cursor-pointer"
+              >
+                {ctx.columns.map((c) => (
+                  <option key={c.id} value={c.id}>{c.id === colId ? colName : c.name}</option>
+                ))}
+              </select>
+              {card.archived && <span className="ml-1 rounded bg-surface-variant px-1.5 py-0.5 text-[11px]">arquivado</span>}
             </p>
           </div>
-          <button onClick={closeCard} aria-label="Fechar" className="shrink-0 p-1 text-outline hover:text-on-surface transition">
+          <button onClick={closeCard} aria-label="Fechar" className="shrink-0 p-1 rounded-md text-outline hover:text-on-surface hover:bg-surface-variant/50 transition">
             <MI name="close" />
           </button>
         </div>
 
-        <div className="space-y-4 p-4 sm:p-5">
-          <div className="flex flex-wrap items-center gap-2">
-            <LabelsRow card={card} ctx={ctx} />
-            <LabelButton card={card} colId={colId} ctx={ctx} />
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <FieldLabel>PRAZO</FieldLabel>
-              <DueField card={card} colId={colId} ctx={ctx} />
+        <div className="grid grid-cols-1 md:grid-cols-[1fr_176px] gap-6 px-4 pb-5 sm:px-6">
+          <div className="min-w-0 space-y-6 md:pl-9">
+            <div className="flex flex-wrap gap-x-6 gap-y-4">
+              {labels.length > 0 && (
+                <div>
+                  <MetaLabel>Etiquetas</MetaLabel>
+                  <div className="flex flex-wrap items-center gap-1">
+                    {labels.map((l) => <LabelMark key={l.id} label={l} />)}
+                    <LabelButton card={card} colId={colId} ctx={ctx} align="left" className="h-6 w-7 grid place-items-center rounded bg-surface-variant/60 text-on-surface-variant hover:bg-surface-variant transition">
+                      <MI name="add" className="text-base" />
+                    </LabelButton>
+                  </div>
+                </div>
+              )}
+              <div>
+                <MetaLabel>Prazo</MetaLabel>
+                <DueField card={card} colId={colId} ctx={ctx} />
+              </div>
+              <div>
+                <MetaLabel>Prioridade</MetaLabel>
+                <PriorityPicker card={card} colId={colId} ctx={ctx} />
+              </div>
             </div>
-            <div>
-              <FieldLabel>PRIORIDADE</FieldLabel>
-              <PriorityPicker card={card} colId={colId} ctx={ctx} />
-            </div>
-          </div>
-          <div>
-            <FieldLabel>DESCRIÇÃO</FieldLabel>
-            <DescField card={card} colId={colId} ctx={ctx} />
-          </div>
-          <ChecklistField card={card} colId={colId} ctx={ctx} />
-        </div>
 
-        {/* rodapé só de ações: separado por linha do texto que se edita, porque
-            excluir não pode ficar a um clique errado do que se estava digitando */}
-        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-outline-variant/50 px-4 sm:px-5 py-3">
-          <button onClick={() => ctx.updateCard(colId, card.id, { archived: !card.archived })} className={CHIP_BTN}>
-            <MI name={card.archived ? "unarchive" : "archive"} className="text-base" />
-            {card.archived ? "DESARQUIVAR" : "ARQUIVAR"}
-          </button>
-          <button
-            onClick={() => ctx.removeCard(colId, card.id)}
-            className="flex items-center gap-1.5 rounded-full border border-error/40 px-2.5 py-1 font-label-caps text-[10px] text-error hover:bg-error/10 transition"
-          >
-            <MI name="delete" className="text-base" /> EXCLUIR
-          </button>
+            <section>
+              <h3 className={`${SECTION_H} mb-2`}>
+                <MI name="subject" className="text-lg text-on-surface-variant" /> Descrição
+              </h3>
+              <DescField card={card} colId={colId} ctx={ctx} />
+            </section>
+
+            <ChecklistField key={card.id} card={card} colId={colId} ctx={ctx} />
+          </div>
+
+          <aside className="space-y-5">
+            <div className="space-y-1.5">
+              <MetaLabel>Adicionar ao cartão</MetaLabel>
+              <LabelButton card={card} colId={colId} ctx={ctx} className={SIDE_BTN}>
+                <MI name="label" className="text-base" /> Etiquetas
+              </LabelButton>
+              <button onClick={() => document.getElementById(`check-new-${card.id}`)?.focus()} className={SIDE_BTN}>
+                <MI name="check_box" className="text-base" /> Checklist
+              </button>
+              <button onClick={() => setCoverOpen((v) => !v)} aria-expanded={coverOpen} className={SIDE_BTN}>
+                <MI name="palette" className="text-base" /> Capa
+              </button>
+              {coverOpen && <CoverPicker card={card} colId={colId} ctx={ctx} />}
+            </div>
+            <div className="space-y-1.5">
+              <MetaLabel>Ações</MetaLabel>
+              <button onClick={() => ctx.copyCard(colId, card.id)} className={SIDE_BTN}>
+                <MI name="content_copy" className="text-base" /> Copiar
+              </button>
+              <button onClick={() => ctx.updateCard(colId, card.id, { archived: !card.archived })} className={SIDE_BTN}>
+                <MI name={card.archived ? "unarchive" : "archive"} className="text-base" />
+                {card.archived ? "Desarquivar" : "Arquivar"}
+              </button>
+              <button
+                onClick={async () => {
+                  if (await ctx.confirm({ title: "Excluir cartão?", body: "Não dá pra desfazer. Se quiser só tirar do quadro, use Arquivar.", confirmLabel: "Excluir" }))
+                    ctx.removeCard(colId, card.id);
+                }}
+                className={`${SIDE_BTN} !bg-error/10 !text-error hover:!bg-error/20`}>
+                <MI name="delete" className="text-base" /> Excluir
+              </button>
+            </div>
+          </aside>
         </div>
       </div>
     </div>
@@ -786,7 +887,7 @@ function ViewSwitch({ view, setView }) {
           onClick={() => setView(v.id)}
           aria-pressed={view === v.id}
           title={v.label}
-          className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 font-label-caps text-[10px] transition ${
+          className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[12px] font-medium transition ${
             view === v.id ? "bg-primary/15 text-primary" : "text-on-surface-variant hover:bg-surface-container-high"
           }`}
         >
@@ -825,7 +926,7 @@ export default function MissoesPage() {
   const renameColumn = (id, name) => setCols((cols) => cols.map((c) => (c.id === id ? { ...c, name } : c)));
   async function removeColumn(id, name, count) {
     if (count > 0) {
-      const ok = await confirm({ title: "Excluir lista?", body: `"${name}" e seus ${count} cartão(ões) serão removidos.`, confirmLabel: "EXCLUIR" });
+      const ok = await confirm({ title: "Excluir lista?", body: `"${name}" e seus ${count} cartão(ões) serão removidos.`, confirmLabel: "Excluir" });
       if (!ok) return;
     }
     setCols((cols) => cols.filter((c) => c.id !== id));
@@ -859,6 +960,35 @@ export default function MissoesPage() {
   const renameCheck = (colId, cardId, checkId, text) =>
     patchChecks(colId, cardId, (items) => items.map((i) => (i.id === checkId ? { ...i, text: text.slice(0, BOARD_CHECK_LEN) } : i)));
   const removeCheck = (colId, cardId, checkId) => patchChecks(colId, cardId, (items) => items.filter((i) => i.id !== checkId));
+  // Mover pela lista do cabeçalho do cartão: vai pro fim da lista de destino, como
+  // no Trello. O cartão aberto segue o movimento (editing aponta pra coluna nova).
+  const moveCard = (from, cardId, to) => {
+    if (from === to) return;
+    setCols((cols) => {
+      const card = cols.find((c) => c.id === from)?.cards.find((k) => k.id === cardId);
+      if (!card) return cols;
+      return cols.map((c) =>
+        c.id === from ? { ...c, cards: c.cards.filter((k) => k.id !== cardId) } : c.id === to ? { ...c, cards: [...c.cards, card] } : c
+      );
+    });
+    setEditing({ colId: to, cardId });
+  };
+  // Copia logo abaixo do original. Ids novos gerados aqui, fora do updater (que
+  // pode rodar duas vezes), inclusive os da checklist.
+  const copyCard = (colId, cardId) => {
+    const src = columns.find((c) => c.id === colId)?.cards.find((k) => k.id === cardId);
+    if (!src) return;
+    const copy = { ...src, id: uid(), text: `${src.text} (cópia)`.slice(0, 280), ...(src.checks ? { checks: src.checks.map((i) => ({ ...i, id: uid() })) } : {}) };
+    setCols((cols) =>
+      cols.map((c) => {
+        if (c.id !== colId) return c;
+        const i = c.cards.findIndex((k) => k.id === cardId);
+        const nc = [...c.cards];
+        nc.splice(i + 1, 0, copy);
+        return { ...c, cards: nc };
+      })
+    );
+  };
   // reducer compartilhado com /foco — a regra de mover pra coluna de concluídos vive em um lugar
   const toggleDone = (colId, cardId) => setState((prev) => toggleBoardCardState(prev, colId, cardId));
 
@@ -873,8 +1003,8 @@ export default function MissoesPage() {
     if (!doneOpen) return;
     const ok = await confirm({
       title: `Arquivar ${doneOpen} cartão(ões) concluído(s)?`,
-      body: "Eles saem do quadro mas continuam guardados — dá pra consultar e restaurar em ARQUIVADOS.",
-      confirmLabel: "ARQUIVAR",
+      body: "Eles saem do quadro mas continuam guardados — dá pra consultar e restaurar em Arquivados.",
+      confirmLabel: "Arquivar",
     });
     if (!ok) return;
     setCols((cols) => cols.map((c) => ({ ...c, cards: c.cards.map((k) => (k.done && !k.archived ? { ...k, archived: true } : k)) })));
@@ -960,6 +1090,9 @@ export default function MissoesPage() {
     addCard,
     removeCard,
     updateCard,
+    moveCard,
+    copyCard,
+    columns,
     addCheck,
     toggleCheck,
     renameCheck,
@@ -968,7 +1101,7 @@ export default function MissoesPage() {
     closeCard: () => setEditing(null),
   };
 
-  const chip = "flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-label-caps text-[10px] transition";
+  const chip = "flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition";
 
   return (
     // lista rola com a página; quadro e prancheta precisam de altura fixa pra rolar
@@ -1023,10 +1156,10 @@ export default function MissoesPage() {
                   onClick={() => toggleLabelFilter(l.id)}
                   aria-pressed={on}
                   title={`Filtrar por ${l.text || "etiqueta sem nome"}`}
-                  className={`flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[10px] font-semibold transition ${
-                    on ? "border-transparent text-white/95" : "border-outline-variant text-on-surface-variant hover:border-outline"
+                  className={`flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-medium transition ${
+                    on ? "border-transparent" : "border-outline-variant text-on-surface-variant hover:border-outline"
                   }`}
-                  style={on ? { background: l.color } : undefined}
+                  style={on ? { background: l.color, color: inkOn(l.color) } : undefined}
                 >
                   <span className="h-2 w-2 rounded-full" style={{ background: l.color }} />
                   {l.text || "—"}
@@ -1034,8 +1167,8 @@ export default function MissoesPage() {
               );
             })}
             {labelFilter.length > 0 && (
-              <button onClick={() => setLabelFilter([])} className="font-label-caps text-[10px] text-outline hover:text-on-surface transition px-1">
-                LIMPAR
+              <button onClick={() => setLabelFilter([])} className="text-[12px] text-outline hover:text-on-surface transition px-1">
+                Limpar
               </button>
             )}
           </div>
@@ -1044,7 +1177,7 @@ export default function MissoesPage() {
         <div className="ml-auto flex items-center gap-2">
           {doneOpen > 0 && !showArchived && (
             <button onClick={archiveDone} className={`${chip} border border-outline-variant text-on-surface-variant hover:bg-surface-container-high`}>
-              <MI name="archive" className="text-base" /> ARQUIVAR CONCLUÍDOS ({doneOpen})
+              <MI name="archive" className="text-base" /> Arquivar concluídos ({doneOpen})
             </button>
           )}
           {(archivedCount > 0 || showArchived) && (
@@ -1054,7 +1187,7 @@ export default function MissoesPage() {
               className={`${chip} border ${showArchived ? "border-primary text-primary bg-primary/10" : "border-outline-variant text-on-surface-variant hover:bg-surface-container-high"}`}
             >
               <MI name={showArchived ? "arrow_back" : "inventory_2"} className="text-base" />
-              {showArchived ? "VOLTAR PRO QUADRO" : `ARQUIVADOS (${archivedCount})`}
+              {showArchived ? "Voltar pro quadro" : `Arquivados (${archivedCount})`}
             </button>
           )}
           <ViewSwitch view={view} setView={setView} />
@@ -1065,7 +1198,7 @@ export default function MissoesPage() {
         <div className="mb-3 flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2">
           <MI name="inventory_2" className="text-primary text-lg" />
           <span className="text-[13px] text-on-surface">
-            Vendo o arquivo. Abra um cartão e use <strong className="font-semibold">DESARQUIVAR</strong> pra trazer de volta.
+            Vendo o arquivo. Abra um cartão e use <strong className="font-semibold">Desarquivar</strong> pra trazer de volta.
           </span>
         </div>
       )}
