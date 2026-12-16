@@ -240,6 +240,56 @@ html.light {
   --color-on-badge: #161b27;
 }
 
+/* ============================================================
+   PALETAS DE TESTE DO CLARO — branco + azul claro, 5 variações.
+   `settings.lightPalette` vira data-palette no <html> (lib/themes.js);
+   sem atributo vale o html.light acima. Só superfícies/linhas/tinta
+   mudam: o azul de dado (#2563eb) segue o mesmo, exceto onde o chão
+   mais azul pedia um tom mais escuro pra manter 4.5:1.
+   ============================================================ */
+html.light[data-palette="ceu"] {         /* céu: chão azul-claro, cards brancos */
+  --brand-outline: #5a6a84; --brand-outline-variant: #d6e3f5; --brand-text-variant: #42526c; --brand-pale: #0b1b33;
+  --color-background: #eef5ff; --color-surface: #eef5ff; --color-surface-dim: #d6e3f5;
+  --color-surface-container-low: #e6effc; --color-surface-container-high: #f1f6fe; --color-surface-variant: #dce9fa;
+  --color-on-surface: #0b1b33; --color-on-background: #0b1b33;
+  --color-secondary: #e6effc; --color-secondary-container: #e6effc; --color-tertiary-container: #e6effc;
+  --color-input: #c6d7ef; --color-ring: #8fa7c9; --color-badge: #dce9fa;
+}
+html.light[data-palette="gelo"] {        /* gelo: quase branco, azul só sugerido */
+  --brand-outline: #5f6d84; --brand-outline-variant: #e1eaf6; --brand-text-variant: #465469; --brand-pale: #0f1a2c;
+  --color-background: #f5f9ff; --color-surface: #f5f9ff; --color-surface-dim: #e1eaf6;
+  --color-surface-container-low: #edf3fc; --color-surface-container-high: #f3f7fd; --color-surface-variant: #e4edf9;
+  --color-on-surface: #0f1a2c; --color-on-background: #0f1a2c;
+  --color-secondary: #edf3fc; --color-secondary-container: #edf3fc; --color-tertiary-container: #edf3fc;
+  --color-input: #d2deee; --color-ring: #9db0cc; --color-badge: #e4edf9;
+}
+html.light[data-palette="bebe"] {        /* azul bebê: chão bem azul, cards brancos saltam */
+  --brand-accent: #1d4ed8; --brand-outline: #52627c; --brand-outline-variant: #cddff5; --brand-text-variant: #3c4c66; --brand-pale: #0a1830;
+  --color-background: #e6f0fd; --color-surface: #e6f0fd; --color-surface-dim: #cddff5;
+  --color-surface-container-low: #dce9fb; --color-surface-container-high: #eef4fd; --color-surface-variant: #d3e3f8;
+  --color-on-surface: #0a1830; --color-on-background: #0a1830;
+  --color-secondary: #dce9fb; --color-secondary-container: #dce9fb; --color-tertiary-container: #dce9fb;
+  --color-input: #bcd1ee; --color-ring: #86a2ca; --color-badge: #d3e3f8;
+}
+html.light[data-palette="branco"] {      /* branco: chão branco, azul claro na sidebar, colunas e campos */
+  --brand-outline: #5f6d84; --brand-outline-variant: #dde7f5; --brand-text-variant: #465469; --brand-pale: #0f1a2c;
+  --color-background: #ffffff; --color-surface: #ffffff; --color-surface-dim: #dde7f5;
+  --color-surface-container-low: #eef4fe; --color-surface-container-high: #f2f7fe; --color-surface-variant: #e3eefc;
+  --color-on-surface: #0f1a2c; --color-on-background: #0f1a2c;
+  --color-secondary: #eef4fe; --color-secondary-container: #eef4fe; --color-tertiary-container: #eef4fe;
+  --color-input: #cbdaf0; --color-ring: #98afd0; --color-badge: #e3eefc;
+  --color-sidebar: #f2f7ff;
+}
+html.light[data-palette="ciano"] {       /* ciano: céu puxado pro turquesa, dado em azul-petróleo */
+  --brand-accent: #0369a1; --brand-accent-dim: #0284c7; --brand-deep: #075985; --brand-glow: rgba(3, 105, 161, 0.16);
+  --brand-outline: #52667a; --brand-outline-variant: #d2e7f4; --brand-text-variant: #3c5064; --brand-pale: #0a1d2b;
+  --color-background: #ecf7fd; --color-surface: #ecf7fd; --color-surface-dim: #d2e7f4;
+  --color-surface-container-low: #e2f1fa; --color-surface-container-high: #f0f8fd; --color-surface-variant: #d7ecf8;
+  --color-on-surface: #0a1d2b; --color-on-background: #0a1d2b;
+  --color-secondary: #e2f1fa; --color-secondary-container: #e2f1fa; --color-tertiary-container: #e2f1fa;
+  --color-input: #c0dbeb; --color-ring: #85adc6; --color-badge: #d7ecf8;
+}
+
 /* sombra curta só no claro: no escuro o degrau de cor já separa, e sombra
    preta em fundo preto não aparece */
 html.light .glass-card,

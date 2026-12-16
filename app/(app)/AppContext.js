@@ -301,8 +301,8 @@ export function AppProvider({ children }) {
 
   // aplica o modo claro/escuro escolhido (classe no <html>)
   useEffect(() => {
-    applyMode(state.settings?.mode);
-  }, [state.settings?.mode]);
+    applyMode(state.settings?.mode, state.settings?.lightPalette);
+  }, [state.settings?.mode, state.settings?.lightPalette]);
 
   // mantém a sequência geral em dia com a atividade (deriva de qualquer ação)
   useEffect(() => {
