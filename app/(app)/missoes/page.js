@@ -275,9 +275,9 @@ function CheckBar({ card, className = "" }) {
 function CardTile({ card, labels, onToggleDone, dragging }) {
   return (
     <div
-      // container-high, não container-lowest: o lowest é #070a11, quase preto, e
-      // sobre a coluna (container) o cartão virava buraco em vez de peça em cima
-      className={`group/card overflow-hidden rounded-lg border bg-surface-container-high shadow-sm transition ${
+      // highest sobre coluna low: o cartão é a peça mais clara (branca no claro,
+      // elevada no escuro), igual Trello. O lowest é quase preto e virava buraco.
+      className={`group/card overflow-hidden rounded-lg border bg-surface-container-highest shadow-sm transition ${
         card.done ? "border-primary-container/40" : "border-outline-variant/40"
       } ${dragging ? "opacity-40" : "hover:border-outline hover:shadow-md"}`}
     >
@@ -317,7 +317,7 @@ function CardTile({ card, labels, onToggleDone, dragging }) {
 function CardRow({ card, labels, onToggleDone, dragging }) {
   return (
     <div
-      className={`flex items-center gap-2.5 rounded-lg border bg-surface-container-high px-3 py-2 transition ${
+      className={`flex items-center gap-2.5 rounded-lg border bg-surface-container-highest px-3 py-2 transition ${
         card.done ? "border-primary-container/40" : "border-outline-variant/40"
       } ${dragging ? "opacity-40" : "hover:border-outline"}`}
       style={card.cover ? { boxShadow: `inset 3px 0 0 ${card.cover}` } : undefined}
@@ -415,7 +415,7 @@ function Column({ col, totalCount, hiddenCount, canAdd, compact, ctx }) {
     // Lista de largura fixa no quadro, largura cheia empilhada na visão em lista.
     // O dnd-kit não liga pro layout, então arrastar funciona igual nos dois.
     <div
-      className={`group/col rounded-xl bg-surface-container border transition ${compact ? "w-full p-3" : "w-[286px] shrink-0 flex flex-col max-h-full p-2.5"} ${
+      className={`group/col rounded-xl bg-surface-container-low border transition ${compact ? "w-full p-3" : "w-[286px] shrink-0 flex flex-col max-h-full p-2.5"} ${
         isOver ? "border-primary/50 bg-surface-container-high" : "border-outline-variant/50"
       }`}
     >

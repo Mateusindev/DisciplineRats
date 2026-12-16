@@ -179,62 +179,72 @@
 }
 
 /* ============================================================
-   LIGHT MODE — chão quase branco, cards brancos, tinta quase preta.
+   LIGHT MODE — chão cinza-frio, cards brancos, tinta quase preta.
+   Toda a família de cinzas puxa o mesmo azul do chão (#f3f5f9): cinza
+   zinc (neutro) em cima de chão azulado lia como "sujo"/estranho, e
+   chão quase branco com card branco virava uma folha só, sem peças.
+   O card se separa do chão por degrau de cor + borda + sombra curta.
    No claro o azul desce um tom pro #2563eb (5.2:1 no branco): legível
-   como texto E como preenchimento, com texto branco por cima — o
-   #3b82f6 do escuro daria só 3.7:1 com branco.
+   como texto E como preenchimento, com texto branco por cima.
    ============================================================ */
 html.light {
   --brand-accent:          #2563eb;
   --brand-accent-dim:      #3b82f6;
-  --brand-pale:            #111113;
+  --brand-pale:            #0f1420;
   --brand-deep:            #1d4ed8;
   --brand-deepest:         #172554;
   --brand-on-accent:       #ffffff;
   --brand-inverse:         #60a5fa;
   --brand-glow:            rgba(37, 99, 235, 0.16);
-  --brand-outline:         #6b6b72;
-  --brand-outline-variant: #e4e4e7;
-  --brand-text-variant:    #52525b;
+  --brand-outline:         #636d7e;                 /* meta/label — 5.1:1 no branco */
+  --brand-outline-variant: #dfe3eb;                 /* linhas: borda de card, trilho, grade */
+  --brand-text-variant:    #4a5263;
 
-  --color-background: #f7f9fc;
-  --color-surface: #f7f9fc;
-  --color-surface-dim: #e4e4e7;
+  --color-background: #f3f5f9;
+  --color-surface: #f3f5f9;
+  --color-surface-dim: #dde2ea;
   --color-surface-bright: #ffffff;
   --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low: #f6f6f7;
+  --color-surface-container-low: #eceff5;
   --color-surface-container: #ffffff;
-  --color-surface-container-high: #f4f4f5;
+  --color-surface-container-high: #f0f2f7;
   --color-surface-container-highest: #ffffff;
-  --color-surface-variant: #ededef;
-  --color-on-surface: #111113;
-  --color-on-background: #111113;
-  --color-inverse-surface: #27272a;
-  --color-inverse-on-surface: #f4f4f5;
+  --color-surface-variant: #e6e9f0;
+  --color-on-surface: #0f1420;
+  --color-on-background: #0f1420;
+  --color-inverse-surface: #1d2230;
+  --color-inverse-on-surface: #f3f5f9;
   --color-on-primary: #ffffff;
 
-  --color-secondary: #f1f1f3;
-  --color-on-secondary: #111113;
-  --color-secondary-container: #f1f1f3;
-  --color-on-secondary-container: #18181b;
-  --color-tertiary: #3f3f46;
+  --color-secondary: #eceff5;
+  --color-on-secondary: #0f1420;
+  --color-secondary-container: #eceff5;
+  --color-on-secondary-container: #161b27;
+  --color-tertiary: #3a4252;
   --color-on-tertiary: #ffffff;
-  --color-tertiary-container: #f1f1f3;
-  --color-on-tertiary-container: #27272a;
+  --color-tertiary-container: #eceff5;
+  --color-on-tertiary-container: #232938;
 
   --color-error: #b91c1c;
   --color-on-error: #ffffff;
   --color-error-container: #fee2e2;
   --color-on-error-container: #7f1d1d;
 
-  --color-input: #d4d4d8;
-  --color-ring: #a1a1aa;
-  --color-chart-2: #71717a;
-  --color-chart-3: #d4d4d8;
+  --color-input: #cfd5df;
+  --color-ring: #98a2b3;
+  --color-chart-2: #6b7587;
+  --color-chart-3: #cfd5df;
   --color-chart-4: #b91c1c;
-  --color-chart-5: #27272a;
-  --color-badge: #e4e4e7;
-  --color-on-badge: #18181b;
+  --color-chart-5: #232938;
+  --color-badge: #e2e6ee;
+  --color-on-badge: #161b27;
+}
+
+/* sombra curta só no claro: no escuro o degrau de cor já separa, e sombra
+   preta em fundo preto não aparece */
+html.light .glass-card,
+html.light [data-slot="card"] {
+  box-shadow: 0 1px 2px rgba(15, 20, 32, 0.04), 0 1px 3px rgba(15, 20, 32, 0.05);
 }
 
 html.light input[type="time"]::-webkit-calendar-picker-indicator,
