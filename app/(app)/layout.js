@@ -35,7 +35,7 @@ import { HelpButton } from "@/components/help";
 import BichoDaTela from "@/components/BichoDaTela";
 import { TABS, NAV_SECTIONS, HOME_ROUTE } from "@/lib/state";
 import { hasSupabase } from "@/lib/persistence";
-import { DEFAULT_MODE, LIGHT_PALETTES } from "@/lib/themes";
+import { DEFAULT_MODE } from "@/lib/themes";
 
 // Rotas desativadas: fora do menu, mas acessíveis por URL — bloqueadas aqui.
 // /rotina entra junto com a Agenda: ela é só um redirect pra lá (ver rotina/page.js),
@@ -178,25 +178,6 @@ function Chrome({ children }) {
           <span className="truncate text-sm font-medium text-on-surface">{title}</span>
           <div className="ml-auto flex items-center gap-0.5">
             <HelpButton pathname={pathname} />
-            {/* seletor das paletas de teste do claro — temporário, ver LIGHT_PALETTES */}
-            {mode === "light" && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon-sm" aria-label="Paleta do modo claro" className="text-on-surface-variant">
-                    <MI name="palette" className="text-[18px]" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" sideOffset={8} className="w-52">
-                  {LIGHT_PALETTES.map((p) => (
-                    <DropdownMenuItem key={p.id || "padrao"} onSelect={() => setSetting("lightPalette", p.id)}>
-                      <span className="size-4 rounded border border-outline-variant" style={{ background: p.swatch }} />
-                      <span className="flex-1">{p.label}</span>
-                      {(state.settings.lightPalette || "") === p.id && <MI name="check" className="text-base" />}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button

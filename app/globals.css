@@ -179,50 +179,51 @@
 }
 
 /* ============================================================
-   LIGHT MODE — chão cinza-frio, cards brancos, tinta quase preta.
-   Toda a família de cinzas puxa o mesmo azul do chão (#f3f5f9): cinza
+   LIGHT MODE — chão céu-ciano, cards brancos, tinta azul-noite.
+   Toda a família de cinzas puxa o mesmo ciano do chão (#ecf7fd): cinza
    zinc (neutro) em cima de chão azulado lia como "sujo"/estranho, e
    chão quase branco com card branco virava uma folha só, sem peças.
    O card se separa do chão por degrau de cor + borda + sombra curta.
-   No claro o azul desce um tom pro #2563eb (5.2:1 no branco): legível
-   como texto E como preenchimento, com texto branco por cima.
+   O dado no claro é azul-petróleo #0369a1 (5.9:1 no branco, 5.4:1 no
+   chão): legível como texto E como preenchimento, com texto branco por
+   cima — escolhido entre 5 paletas de teste branco + azul claro.
    ============================================================ */
 html.light {
-  --brand-accent:          #2563eb;
-  --brand-accent-dim:      #3b82f6;
-  --brand-pale:            #0f1420;
-  --brand-deep:            #1d4ed8;
+  --brand-accent:          #0369a1;
+  --brand-accent-dim:      #0284c7;
+  --brand-pale:            #0a1d2b;
+  --brand-deep:            #075985;
   --brand-deepest:         #172554;
   --brand-on-accent:       #ffffff;
   --brand-inverse:         #60a5fa;
-  --brand-glow:            rgba(37, 99, 235, 0.16);
-  --brand-outline:         #636d7e;                 /* meta/label — 5.1:1 no branco */
-  --brand-outline-variant: #dfe3eb;                 /* linhas: borda de card, trilho, grade */
-  --brand-text-variant:    #4a5263;
+  --brand-glow:            rgba(3, 105, 161, 0.16);
+  --brand-outline:         #52667a;                 /* meta/label — 5.9:1 no branco */
+  --brand-outline-variant: #d2e7f4;                 /* linhas: borda de card, trilho, grade */
+  --brand-text-variant:    #3c5064;
 
-  --color-background: #f3f5f9;
-  --color-surface: #f3f5f9;
-  --color-surface-dim: #dde2ea;
+  --color-background: #ecf7fd;
+  --color-surface: #ecf7fd;
+  --color-surface-dim: #d2e7f4;
   --color-surface-bright: #ffffff;
   --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low: #eceff5;
+  --color-surface-container-low: #e2f1fa;
   --color-surface-container: #ffffff;
-  --color-surface-container-high: #f0f2f7;
+  --color-surface-container-high: #f0f8fd;
   --color-surface-container-highest: #ffffff;
-  --color-surface-variant: #e6e9f0;
-  --color-on-surface: #0f1420;
-  --color-on-background: #0f1420;
+  --color-surface-variant: #d7ecf8;
+  --color-on-surface: #0a1d2b;
+  --color-on-background: #0a1d2b;
   --color-inverse-surface: #1d2230;
-  --color-inverse-on-surface: #f3f5f9;
+  --color-inverse-on-surface: #ecf7fd;
   --color-on-primary: #ffffff;
 
-  --color-secondary: #eceff5;
-  --color-on-secondary: #0f1420;
-  --color-secondary-container: #eceff5;
+  --color-secondary: #e2f1fa;
+  --color-on-secondary: #0a1d2b;
+  --color-secondary-container: #e2f1fa;
   --color-on-secondary-container: #161b27;
   --color-tertiary: #3a4252;
   --color-on-tertiary: #ffffff;
-  --color-tertiary-container: #eceff5;
+  --color-tertiary-container: #e2f1fa;
   --color-on-tertiary-container: #232938;
 
   --color-error: #b91c1c;
@@ -230,64 +231,14 @@ html.light {
   --color-error-container: #fee2e2;
   --color-on-error-container: #7f1d1d;
 
-  --color-input: #cfd5df;
-  --color-ring: #98a2b3;
+  --color-input: #c0dbeb;
+  --color-ring: #85adc6;
   --color-chart-2: #6b7587;
   --color-chart-3: #cfd5df;
   --color-chart-4: #b91c1c;
   --color-chart-5: #232938;
-  --color-badge: #e2e6ee;
+  --color-badge: #d7ecf8;
   --color-on-badge: #161b27;
-}
-
-/* ============================================================
-   PALETAS DE TESTE DO CLARO — branco + azul claro, 5 variações.
-   `settings.lightPalette` vira data-palette no <html> (lib/themes.js);
-   sem atributo vale o html.light acima. Só superfícies/linhas/tinta
-   mudam: o azul de dado (#2563eb) segue o mesmo, exceto onde o chão
-   mais azul pedia um tom mais escuro pra manter 4.5:1.
-   ============================================================ */
-html.light[data-palette="ceu"] {         /* céu: chão azul-claro, cards brancos */
-  --brand-outline: #5a6a84; --brand-outline-variant: #d6e3f5; --brand-text-variant: #42526c; --brand-pale: #0b1b33;
-  --color-background: #eef5ff; --color-surface: #eef5ff; --color-surface-dim: #d6e3f5;
-  --color-surface-container-low: #e6effc; --color-surface-container-high: #f1f6fe; --color-surface-variant: #dce9fa;
-  --color-on-surface: #0b1b33; --color-on-background: #0b1b33;
-  --color-secondary: #e6effc; --color-secondary-container: #e6effc; --color-tertiary-container: #e6effc;
-  --color-input: #c6d7ef; --color-ring: #8fa7c9; --color-badge: #dce9fa;
-}
-html.light[data-palette="gelo"] {        /* gelo: quase branco, azul só sugerido */
-  --brand-outline: #5f6d84; --brand-outline-variant: #e1eaf6; --brand-text-variant: #465469; --brand-pale: #0f1a2c;
-  --color-background: #f5f9ff; --color-surface: #f5f9ff; --color-surface-dim: #e1eaf6;
-  --color-surface-container-low: #edf3fc; --color-surface-container-high: #f3f7fd; --color-surface-variant: #e4edf9;
-  --color-on-surface: #0f1a2c; --color-on-background: #0f1a2c;
-  --color-secondary: #edf3fc; --color-secondary-container: #edf3fc; --color-tertiary-container: #edf3fc;
-  --color-input: #d2deee; --color-ring: #9db0cc; --color-badge: #e4edf9;
-}
-html.light[data-palette="bebe"] {        /* azul bebê: chão bem azul, cards brancos saltam */
-  --brand-accent: #1d4ed8; --brand-outline: #52627c; --brand-outline-variant: #cddff5; --brand-text-variant: #3c4c66; --brand-pale: #0a1830;
-  --color-background: #e6f0fd; --color-surface: #e6f0fd; --color-surface-dim: #cddff5;
-  --color-surface-container-low: #dce9fb; --color-surface-container-high: #eef4fd; --color-surface-variant: #d3e3f8;
-  --color-on-surface: #0a1830; --color-on-background: #0a1830;
-  --color-secondary: #dce9fb; --color-secondary-container: #dce9fb; --color-tertiary-container: #dce9fb;
-  --color-input: #bcd1ee; --color-ring: #86a2ca; --color-badge: #d3e3f8;
-}
-html.light[data-palette="branco"] {      /* branco: chão branco, azul claro na sidebar, colunas e campos */
-  --brand-outline: #5f6d84; --brand-outline-variant: #dde7f5; --brand-text-variant: #465469; --brand-pale: #0f1a2c;
-  --color-background: #ffffff; --color-surface: #ffffff; --color-surface-dim: #dde7f5;
-  --color-surface-container-low: #eef4fe; --color-surface-container-high: #f2f7fe; --color-surface-variant: #e3eefc;
-  --color-on-surface: #0f1a2c; --color-on-background: #0f1a2c;
-  --color-secondary: #eef4fe; --color-secondary-container: #eef4fe; --color-tertiary-container: #eef4fe;
-  --color-input: #cbdaf0; --color-ring: #98afd0; --color-badge: #e3eefc;
-  --color-sidebar: #f2f7ff;
-}
-html.light[data-palette="ciano"] {       /* ciano: céu puxado pro turquesa, dado em azul-petróleo */
-  --brand-accent: #0369a1; --brand-accent-dim: #0284c7; --brand-deep: #075985; --brand-glow: rgba(3, 105, 161, 0.16);
-  --brand-outline: #52667a; --brand-outline-variant: #d2e7f4; --brand-text-variant: #3c5064; --brand-pale: #0a1d2b;
-  --color-background: #ecf7fd; --color-surface: #ecf7fd; --color-surface-dim: #d2e7f4;
-  --color-surface-container-low: #e2f1fa; --color-surface-container-high: #f0f8fd; --color-surface-variant: #d7ecf8;
-  --color-on-surface: #0a1d2b; --color-on-background: #0a1d2b;
-  --color-secondary: #e2f1fa; --color-secondary-container: #e2f1fa; --color-tertiary-container: #e2f1fa;
-  --color-input: #c0dbeb; --color-ring: #85adc6; --color-badge: #d7ecf8;
 }
 
 /* sombra curta só no claro: no escuro o degrau de cor já separa, e sombra
